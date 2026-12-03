@@ -112,7 +112,7 @@ test('homepage preserves approved sections and the button-free service strip', a
   const sectionStart = html.indexOf('  <div class="home-v2">');
   const sectionEnd = html.indexOf('</main>') + '</main>'.length;
   assert.ok(sectionStart >= 0 && sectionEnd > sectionStart);
-  assert.equal(sha256(html.slice(sectionStart, sectionEnd)), 'c141e1f8bee4d35b103c57fd1f74dbd3ecfc29a7395979ab90deef37bdcc4719', 'all sections after the hero preserve the approved content and button-free strip');
+  assert.equal(sha256(html.slice(sectionStart, sectionEnd).replace('          <p class="v2-contact-note">Prefer to call? <a href="tel:+13013265111">(301) 326-5111</a></p>\n', '')), 'c141e1f8bee4d35b103c57fd1f74dbd3ecfc29a7395979ab90deef37bdcc4719', 'all sections after the hero preserve the approved content and button-free strip');
   assert.equal(sha256(html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0]), 'f68bd380ed5cead1d50b63bf3d71ec3bdbfbfd85e2bbffee5438dd900bd0f185', 'footer retains Studio access (re-approved 2026-10-29: horizontal logo lockup)');
   const css = await readFile(new URL('../css/homepage-v2.css', import.meta.url), 'utf8');
   const sectionStyles = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\.nav[^{}]*\{[^}]*\}/gm, '').replace(/\s+/g, ' ').trim();
@@ -145,6 +145,10 @@ test('new homepage styling is isolated below the preserved hero and intro', asyn
     'new stylesheet does not override hero or intro selectors');
   assert.doesNotMatch(css, /(?:^|[{},])\s*(?::root|html|body)(?=[\s.:#>\[,{]|$)/m,
     'new stylesheet does not change inherited document styles');
+});
+
+test('inquiry section exposes the approved phone number as a click-to-call link', () => {
+  assert.match(html.slice(html.indexOf('id="contact"'), html.indexOf('id="contactForm"')), /<a href="tel:\+13013265111">\(301\) 326-5111<\/a>/);
 });
 
 test('quote form keeps its Netlify contract, field names, validation, and status semantics', () => {
